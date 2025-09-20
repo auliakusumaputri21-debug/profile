@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>OrbitChem - Molecule Viewer</title>
+  <script src="https://chemapps.stolaf.edu/jmol/jsmol/JSmol.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #f9f9f9; }
+    #jsmolApplet0 { margin: 20px auto; }
+    button { margin: 5px; padding: 6px 12px; border: none; border-radius: 6px; background: #1976d2; color: white; cursor: pointer; }
+    button:hover { background: #0d47a1; }
+    select, input[type=file] { margin: 10px; padding: 6px; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h2>OrbitChem 3D Molecule Viewer</h2>
+
+  <!-- Pilih Molekul dari daftar -->
+  <label for="molecule">Pilih Molekul: </label>
+  <select id="molecule" onchange="loadMolecule(this.value)">
+    <option value="h2o">H₂O (Air)</option>
+    <option value="ch4">CH₄ (Metana)</option>
+    <option value="co2">CO₂ (Karbondioksida)</option>
+  </select>
+
+  <!-- Upload file molekul -->
+  <div>
+    <label for="fileInput">atau Upload File Molekul (.pdb/.mol/.xyz): </label>
+    <input type="file" id="fileInput" accept=".pdb,.mol,.xyz">
+  </div>
+
+  <div id="jsmolApplet0" style="width:400px; height:400px; border:1px solid #ccc;"></div>
+
+  <!-- Kontrol tampilan -->
+  <div>
+    <button onclick="Jmol.script(jsmolApplet0,'spin on')">▶ Spin</button>
+    <button onclick="Jmol.script(jsmolApplet0,'spin off')">⏸ Stop</button>
+    <button onclick="Jmol.script(jsmolApplet0,'reset')">🔄 Reset</button>
+    <button onclick="Jmol.script(jsmolApplet0,'spacefill off; wireframe 0.15')">⚛ Ball & Stick</button>
+    <button onclick="Jmol.script(jsmolApplet0,'spacefill 20%; wireframe 0.05')">⚪ Spacefill</button>
+    <button onclick="Jmol.script(jsmolApplet0,'spacefill off; wireframe 0.5')">📐 Wireframe</button>
+  </div>
+
+  <script>
+    var Info = {
+      width: 400,
+      height: 400,
+      use: "HTML5",
+      j2sPath: "https://chemapps.stolaf.edu/jmol/jsmol/j2s",
+      script: "load https://chemapps.stolaf.edu/jmol/models/h2o.xyz; spin on;",
+      debug: false,
+      color: "white"
+    };
+    Jmol.getApplet("jsmolApplet0", Info);
+
+    function loadMolecule(mol) {
+      let script = "";
+      if (mol === "h2o") {
+        script = "load https://chemapps.stolaf.edu/jmol/models/h2o.xyz; spin on;";
+      } else if (mol === "ch4") {
+        script = "load https://chemapps.stolaf.edu/jmol/models/ch4.xyz; spin on;";
+      } else if (mol === "co2") {
+        script = "load https://chemapps.stolaf.edu/jmol/models/co2.xyz; spin on;";
+      }
+      Jmol.script(jsmolApplet0, script);
+    }
+
+    // Upload file molekul
+    document.getElementById("fileInput").addEventListener("change", function(evt) {
+      const file = evt.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const content = e.target.result;
+          Jmol.script(jsmolApplet0, `load DATA "${file.name}"\n${content}\nEND "DATA"`);
+        };
+        reader.readAsText(file);
+      }
+    });
+  </script>
+</body>
+</html>
